@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para DELIUS • Medianoche 2027</title>
+  <style>
+    :root {
+      --gold: #f6e2a5;
+      --gold-mid: #d8b25a;
+      --text: #f4f1ea;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at 50% 0%, #172752 0%, #0b142c 52%, #050914 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+    #sky-canvas, #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #sky-canvas { z-index: 0; }
+    #confetti-canvas { z-index: 30; }
+
+    .card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 480px;
+      background: linear-gradient(160deg, rgba(20, 34, 74, 0.85), rgba(8, 14, 30, 0.94));
+      border: 1px solid rgba(216, 178, 90, 0.35);
+      border-radius: 24px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+    .hidden { display: none !important; }
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(246, 226, 165, 0.8);
+      margin: 0 0 8px;
+    }
+    h1, h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--gold);
+      margin: 0 0 10px;
+      font-size: 32px;
+    }
+    .sub {
+      color: rgba(244, 241, 234, 0.88);
+      font-size: 15px;
+      line-height: 1.5;
+      margin: 0 auto 22px;
+      max-width: 340px;
+    }
+    .envelope {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+      height: 185px;
+      margin: 0 auto 22px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #162447, #0d1630);
+      border: 1px solid rgba(216, 178, 90, 0.45);
+      overflow: hidden;
+    }
+    .flap {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 58%;
+      background: linear-gradient(180deg, #1e315f, #121f42);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-bottom: 1px solid rgba(216, 178, 90, 0.35);
+    }
+    .seal {
+      position: absolute;
+      top: 54%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 58px; height: 58px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #f7e3a8, #cfa142 60%, #8b6318);
+      color: #2b1d04;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .box {
+      background: rgba(6, 11, 25, 0.7);
+      border: 1px solid rgba(216, 178, 90, 0.28);
+      border-radius: 12px;
+      padding: 10px 4px;
+    }
+    .num { font-family: Georgia, serif; font-size: 24px; color: var(--gold); }
+    .lbl { font-size: 10px; text-transform: uppercase; color: rgba(244, 241, 234, 0.7); }
+    .btn-gold {
+      width: 100%;
+      padding: 14px 22px;
+      border: 0;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #161106;
+      background: linear-gradient(135deg, #f3dc98, #d4a94d 60%, #b3862d);
+      cursor: pointer;
+    }
+    .btn-gold:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .link-btn {
+      margin-top: 14px;
+      background: none;
+      border: 0;
+      color: rgba(246, 226, 165, 0.8);
+      text-decoration: underline;
+      font-size: 13px;
+      padding: 8px;
+      cursor: pointer;
+    }
+    .letter-box {
+      text-align: left;
+      border: 1px solid rgba(216, 178, 90, 0.28);
+      border-radius: 18px;
+      padding: 20px;
+      background: rgba(9, 17, 38, 0.65);
+    }
+    .letter-box p { line-height: 1.65; margin: 0 0 14px; }
+    .sig-row {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(216, 178, 90, 0.22);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .sig { font-family: Georgia, serif; font-style: italic; font-size: 24px; color: var(--gold); margin: 2px 0 0; }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid rgba(216, 178, 90, 0.45);
+      color: var(--gold);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .kiss-float {
+      position: fixed;
+      bottom: 22%;
+      pointer-events: none;
+      z-index: 35;
+      font-size: 26px;
+      animation: kissUp 1.6s ease-out forwards;
+    }
+    @keyframes kissUp {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 10px) scale(0.6) rotate(-8deg);
+      }
+      20% { opacity: 1; }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx, 0px)), -190px) scale(1.25) rotate(var(--rot, 14deg));
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sky-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+
+  <main id="locked-view" class="card">
+    <p class="eyebrow">Víspera de Año Nuevo • 2027</p>
+    <h1>Para <span id="recipient-preview">DELIUS</span></h1>
+    <p id="waiting-msg" class="sub">Falta poquito para que se abra tu sorpresa de Año Nuevo...</p>
+
+    <div class="envelope">
+      <div class="flap"></div>
+      <div class="seal">★</div>
+    </div>
+
+    <div class="grid-4">
+      <div class="box"><div id="cd-d" class="num">00</div><div class="lbl">Días</div></div>
+      <div class="box"><div id="cd-h" class="num">00</div><div class="lbl">Horas</div></div>
+      <div class="box"><div id="cd-m" class="num">00</div><div class="lbl">Min</div></div>
+      <div class="box"><div id="cd-s" class="num">00</div><div class="lbl">Seg</div></div>
+    </div>
+
+    <button id="open-btn" type="button" class="btn-gold" disabled>Se abre a las 00:00</button>
+  </main>
+
+  <section id="letter-view" class="card hidden">
+    <div class="letter-box">
+      <p class="eyebrow">00:00 • 1 de enero de 2027</p>
+      <h2>Feliz Año Nuevo, <span id="letter-name">DELIUS</span></h2>
+      <div id="letter-body"></div>
+      <div class="sig-row">
+        <div>
+          <div class="lbl">Con mucho cariño,</div>
+          <div id="letter-sig" class="sig">Limber</div>
+        </div>
+        <button id="sparkle-btn" type="button" class="btn-outline">✦ Besos</button>
+      </div>
+    </div>
+    <button id="back-btn" type="button" class="link-btn">Cerrar</button>
+  </section>
+
+  <script>
+    const CARD_CONFIG = {
+      recipientName: "DELIUS",
+      targetYear: 2027,
+      waitingMessage: "Falta poquito para que se abra tu sorpresa de Año Nuevo...",
+      paragraphs: [
+        "Feliz año, MOCOSA. Quería que lo primero que leas este año sea un recordatorio de lo mucho que me alegra coincidir contigo. Que venga cargado de calma, risas y cosas buenas."
+      ],
+      signature: "Limber"
+    };
+
+    const lockedView = document.getElementById("locked-view");
+    const letterView = document.getElementById("letter-view");
+    const openBtn = document.getElementById("open-btn");
+    const backBtn = document.getElementById("back-btn");
+    const sparkleBtn = document.getElementById("sparkle-btn");
+    const waitingMsg = document.getElementById("waiting-msg");
+
+    document.getElementById("recipient-preview").textContent = CARD_CONFIG.recipientName;
+    document.getElementById("letter-name").textContent = CARD_CONFIG.recipientName;
+    document.getElementById("letter-sig").textContent = CARD_CONFIG.signature;
+    waitingMsg.textContent = CARD_CONFIG.waitingMessage;
+
+    const bodyEl = document.getElementById("letter-body");
+    CARD_CONFIG.paragraphs.forEach((txt) => {
+      const p = document.createElement("p");
+      p.textContent = txt;
+      bodyEl.appendChild(p);
+    });
+
+    let unlocked = false;
+    function unlock(msg) {
+      unlocked = true;
+      openBtn.disabled = false;
+      openBtn.textContent = "Abrir tu tarjeta";
+      if (msg) waitingMsg.textContent = msg;
+    }
+
+    openBtn.addEventListener("click", () => {
+      if (!unlocked) return;
+      burst();
+      lockedView.classList.add("hidden");
+      letterView.classList.remove("hidden");
+    });
+
+    backBtn.addEventListener("click", () => {
+      letterView.classList.add("hidden");
+      lockedView.classList.remove("hidden");
+    });
+
+    const target = new Date(CARD_CONFIG.targetYear, 0, 1, 0, 0, 0, 0).getTime();
+    const pad = (n) => String(n).padStart(2, "0");
+
+    function tick() {
+      const diff = target - Date.now();
+      if (diff <= 0) {
+        document.getElementById("cd-d").textContent = "00";
+        document.getElementById("cd-h").textContent = "00";
+        document.getElementById("cd-m").textContent = "00";
+        document.getElementById("cd-s").textContent = "00";
+        if (!unlocked) unlock("¡Llegó la medianoche! Ya puedes abrir tu tarjeta.");
+        return;
+      }
+      document.getElementById("cd-d").textContent = pad(Math.floor(diff / 86400000));
+      document.getElementById("cd-h").textContent = pad(Math.floor((diff / 3600000) % 24));
+      document.getElementById("cd-m").textContent = pad(Math.floor((diff / 60000) % 60));
+      document.getElementById("cd-s").textContent = pad(Math.floor((diff / 1000) % 60));
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    const sky = document.getElementById("sky-canvas");
+    const sctx = sky.getContext("2d");
+    const conf = document.getElementById("confetti-canvas");
+    const cctx = conf.getContext("2d");
+    let stars = [], parts = [], animConf = false;
+
+    function resize() {
+      sky.width = conf.width = window.innerWidth;
+      sky.height = conf.height = window.innerHeight;
+      stars = Array.from({ length: 80 }, () => ({
+        x: Math.random() * sky.width,
+        y: Math.random() * sky.height,
+        r: Math.random() * 1.5 + 0.4,
+        a: Math.random() * 0.7 + 0.2
+      }));
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    (function drawSky() {
+      sctx.clearRect(0, 0, sky.width, sky.height);
+      for (const s of stars) {
+        sctx.fillStyle = `rgba(248, 232, 182, ${s.a})`;
+        sctx.beginPath();
+        sctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        sctx.fill();
+      }
+      requestAnimationFrame(drawSky);
+    })();
+
+    function spawnKisses(count = 11) {
+      const icons = ["💋", "😘", "✨"];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "kiss-float";
+        el.textContent = icons[i % icons.length];
+        const leftPct = 25 + Math.random() * 50;
+        const dx = (Math.random() - 0.5) * 110;
+        const rot = (Math.random() - 0.5) * 36;
+        el.style.left = `${leftPct}%`;
+        el.style.setProperty("--dx", `${dx}px`);
+        el.style.setProperty("--rot", `${rot}deg`);
+        el.style.animationDelay = `${i * 0.07}s`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1900);
+      }
+    }
+
+    function burst() {
+      const colors = ["#f8e9b8", "#e5c158", "#d4a94d", "#fff5d6"];
+      for (let i = 0; i < 75; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = Math.random() * 6 + 2;
+        parts.push({
+          x: conf.width / 2, y: conf.height * 0.42,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2.2,
+          size: Math.random() * 5 + 3,
+          color: colors[i % colors.length],
+          alpha: 1
+        });
+      }
+      spawnKisses(11);
+      if (!animConf) {
+        animConf = true;
+        (function loop() {
+          cctx.clearRect(0, 0, conf.width, conf.height);
+          for (let i = parts.length - 1; i >= 0; i--) {
+            const p = parts[i];
+            p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.alpha -= 0.012;
+            cctx.globalAlpha = Math.max(0, p.alpha);
+            cctx.fillStyle = p.color;
+            cctx.fillRect(p.x, p.y, p.size, p.size * 0.6);
+            if (p.alpha <= 0) parts.splice(i, 1);
+          }
+          if (parts.length) requestAnimationFrame(loop);
+          else animConf = false;
+        })();
+      }
+    }
+    sparkleBtn.addEventListener("click", burst);
+  </script>
+</body>
+</html>
